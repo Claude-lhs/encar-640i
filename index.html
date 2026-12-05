@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>BMW 640i GT 매물 대시보드</title>
+<style>
+  body { font-family: 'Malgun Gothic', -apple-system, sans-serif; margin: 20px; background: #f4f6f9; color: #222; }
+  .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+  .header h1 { margin: 0; font-size: 22px; color: #1f4e78; }
+  .meta { font-size: 13px; color: #666; }
+  .controls { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; background: #fff; padding: 12px; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+  .controls button { padding: 6px 12px; border: 1px solid #ccc; background: #fff; border-radius: 6px; cursor: pointer; font-size: 13px; }
+  .controls button.active { background: #1f4e78; color: #fff; border-color: #1f4e78; }
+  .controls input, .controls select { padding: 6px 10px; border: 1px solid #ccc; border-radius: 6px; font-size: 13px; }
+  .table-wrap { overflow-x: auto; background: #fff; border-radius: 8px; box-shadow: 0 1px 4px rgba(0,0,0,0.1); }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; white-space: nowrap; }
+  th { background: #1f4e78; color: #fff; padding: 10px 8px; text-align: center; position: sticky; top: 0; }
+  td { padding: 8px; border-bottom: 1px solid #eee; text-align: center; }
+  tr.신규 { background: #fff9e6; }
+  tr.가격하락 { background: #edf3fc; }
+  tr.판매완료 { background: #f2f2f2; color: #888; }
+  .badge { display: inline-block; padding: 2px 7px; border-radius: 10px; font-size: 11px; font-weight: bold; }
+  .b-신규 { background: #f59f00; color: #fff; }
+  .b-가격하락 { background: #1c7ed6; color: #fff; }
+  .b-판매중 { background: #37b24d; color: #fff; }
+  .b-판매완료 { background: #adb5bd; color: #fff; }
+  .opt-tag { display: inline-block; background: #e7f5ff; color: #1971c2; padding: 2px 6px; border-radius: 4px; font-size: 11px; margin: 1px; }
+  .price-down { color: #1c7ed6; font-weight: bold; font-size: 11px; }
+  a.btn-link { display: inline-block; padding: 4px 8px; background: #1f4e78; color: #fff; text-decoration: none; border-radius: 4px; font-size: 12px; }
+  a.btn-link:hover { background: #163856; }
+</style>
+</head>
+<body>
+  <div class="header">
+    <h1>BMW 640i xDrive M스포츠 (2022.09~) 매물 트래커</h1>
+    <div class="meta">최종 업데이트: 2026-12-05 19:15 | 총 <span id="cnt">0</span>대 표시</div>
+  </div>
+  <div class="controls">
+    <button class="active" onclick="setFilter('active', this)">판매중 전체</button>
+    <button onclick="setFilter('신규', this)">신규</button>
+    <button onclick="setFilter('가격하락', this)">가격하락</button>
+    <button onclick="setFilter('판매완료', this)">판매완료</button>
+    <button onclick="setFilter('all', this)">전체 이력</button>
+    <input type="text" id="search" placeholder="차량번호/색상/지역/옵션 검색..." oninput="render()">
+    <select id="sort" onchange="render()">
+      <option value="price_asc">가격 낮은순</option>
+      <option value="price_desc">가격 높은순</option>
+      <option value="mileage_asc">주행거리 짧은순</option>
+      <option value="year_desc">연식 최신순</option>
+    </select>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>상태</th><th>등록일</th><th>연식</th><th>보증기한</th><th>차량번호</th>
+          <th>주행거리(km)</th><th>가격(만원)</th><th>색상</th><th>지역</th>
+          <th>타이어</th><th>소유자변경</th><th>보험이력</th><th>보험처리1 금액</th>
+          <th>사고일</th><th>감지된 필수옵션</th><th>비고</th><th>엔카</th>
+        </tr>
+      </thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </div>
+<script>
+  const DATA = [{"상태":"판매중","등록일":"2026-12-05","연식(년\/월)":"22\/12","보증기한":"","차량번호":"238구8665","주행거리(km)":125384,"가격(만원)":3990,"가격변동":0,"색상":"검정색","지역":"경기","타이어":"","소유자 변경 횟수":"2회","보험이력 횟수":"1회","보험처리1 금액":1848460,"보험처리1 사고일":"2025-05-17","감지옵션":"","비고":"","매물ID":"42410028","링크":"https:\/\/fem.encar.com\/cars\/detail\/42410028"},{"상태":"판매중","등록일":"2026-12-05","연식(년\/월)":"22\/09","보증기한":"","차량번호":"329서5023","주행거리(km)":90703,"가격(만원)":4590,"가격변동":0,"색상":"흰색","지역":"부산","타이어":"","소유자 변경 횟수":"3회","보험이력 횟수":"완전무사고","보험처리1 금액":"","보험처리1 사고일":"","감지옵션":"","비고":"","매물ID":"42268706","링크":"https:\/\/fem.encar.com\/cars\/detail\/42268706"},{"상태":"판매중","등록일":"2026-12-05","연식(년\/월)":"22\/10","보증기한":"","차량번호":"130보4586","주행거리(km)":65907,"가격(만원)":4990,"가격변동":0,"색상":"흰색","지역":"경기","타이어":"","소유자 변경 횟수":"1회","보험이력 횟수":"완전무사고","보험처리1 금액":"","보험처리1 사고일":"","감지옵션":"","비고":"","매물ID":"41683263","링크":"https:\/\/fem.encar.com\/cars\/detail\/41683263"},{"상태":"판매중","등록일":"2026-12-05","연식(년\/월)":"22\/12","보증기한":"","차량번호":"396라6161","주행거리(km)":83916,"가격(만원)":4990,"가격변동":0,"색상":"흰색","지역":"대전","타이어":"","소유자 변경 횟수":"2회","보험이력 횟수":"완전무사고","보험처리1 금액":"","보험처리1 사고일":"","감지옵션":"","비고":"","매물ID":"42811368","링크":"https:\/\/fem.encar.com\/cars\/detail\/42811368"},{"상태":"판매중","등록일":"2026-12-05","연식(년\/월)":"22\/11","보증기한":"","차량번호":"200노7646","주행거리(km)":58287,"가격(만원)":5199,"가격변동":0,"색상":"검정색","지역":"부산","타이어":"","소유자 변경 횟수":"1회","보험이력 횟수":"1회","보험처리1 금액":1363990,"보험처리1 사고일":"2025-11-22","감지옵션":"","비고":"","매물ID":"43093369","링크":"https:\/\/fem.encar.com\/cars\/detail\/43093369"},{"상태":"판매중","등록일":"2026-12-05","연식(년\/월)":"24\/04","보증기한":"","차량번호":"234더8910","주행거리(km)":21337,"가격(만원)":8805,"가격변동":0,"색상":"검정색","지역":"인천","타이어":"","소유자 변경 횟수":"1인신조","보험이력 횟수":"1회","보험처리1 금액":1033746,"보험처리1 사고일":"2026-09-09","감지옵션":"","비고":"","매물ID":"42015231","링크":"https:\/\/fem.encar.com\/cars\/detail\/42015231"}];
+  let currentFilter = 'active';
+  function setFilter(f, btn) {
+    currentFilter = f;
+    document.querySelectorAll('.controls button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    render();
+  }
+  function fmtNum(v) { return (v === '' || v === null || isNaN(Number(v))) ? v : Number(v).toLocaleString(); }
+  function render() {
+    const q = document.getElementById('search').value.toLowerCase();
+    const sort = document.getElementById('sort').value;
+    let rows = DATA.filter(r => {
+      if (currentFilter === 'active' && r['상태'] === '판매완료') return false;
+      if (['신규','가격하락','판매완료'].includes(currentFilter) && r['상태'] !== currentFilter) return false;
+      if (q && !JSON.stringify(r).toLowerCase().includes(q)) return false;
+      return true;
+    });
+    rows.sort((a, b) => {
+      if (sort === 'price_asc') return Number(a['가격(만원)']) - Number(b['가격(만원)']);
+      if (sort === 'price_desc') return Number(b['가격(만원)']) - Number(a['가격(만원)']);
+      if (sort === 'mileage_asc') return Number(a['주행거리(km)']) - Number(b['주행거리(km)']);
+      if (sort === 'year_desc') return String(b['연식(년/월)']).localeCompare(String(a['연식(년/월)']));
+      return 0;
+    });
+    document.getElementById('cnt').textContent = rows.length;
+    document.getElementById('tbody').innerHTML = rows.map(r => {
+      const diff = Number(r['가격변동'] || 0);
+      const diffHtml = diff < 0 ? `<div class="price-down">(${diff.toLocaleString()})</div>` : '';
+      const opts = (r['감지옵션'] || '').split(',').filter(Boolean).map(o => `<span class="opt-tag">${o.trim()}</span>`).join('');
+      return `<tr class="${r['상태']}">
+        <td><span class="badge b-${r['상태']}">${r['상태']}</span></td>
+        <td>${r['등록일']}</td>
+        <td>${r['연식(년/월)']}</td>
+        <td>${r['보증기한']}</td>
+        <td><b>${r['차량번호']}</b></td>
+        <td>${fmtNum(r['주행거리(km)'])}</td>
+        <td><b>${fmtNum(r['가격(만원)'])}</b>${diffHtml}</td>
+        <td>${r['색상']}</td>
+        <td>${r['지역']}</td>
+        <td>${r['타이어']}</td>
+        <td>${r['소유자 변경 횟수']}</td>
+        <td>${r['보험이력 횟수']}</td>
+        <td>${fmtNum(r['보험처리1 금액'])}</td>
+        <td>${r['보험처리1 사고일']}</td>
+        <td style="white-space:normal;min-width:180px;text-align:left;">${opts}</td>
+        <td>${r['비고']}</td>
+        <td><a class="btn-link" href="${r['링크']}" target="_blank">보기</a></td>
+      </tr>`;
+    }).join('');
+  }
+  render();
+</script>
+</body>
+</html>
