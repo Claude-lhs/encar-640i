@@ -30,6 +30,7 @@
   .b-가격상승 { background: #e03131; color: #fff; }
   .b-판매중 { background: #37b24d; color: #fff; }
   .b-판매완료 { background: #adb5bd; color: #fff; }
+  .sub-date { font-size: 10px; color: #666; margin-top: 2px; }
   .opt-tag { display: inline-block; background: #e7f5ff; color: #1971c2; padding: 2px 6px; border-radius: 4px; font-size: 11px; margin: 1px; }
   .price-down { color: #1c7ed6; font-weight: bold; font-size: 11px; margin-top: 2px; }
   .price-up { color: #e03131; font-weight: bold; font-size: 11px; margin-top: 2px; }
@@ -40,7 +41,7 @@
 <body>
   <div class="header">
     <h1>BMW 엔카 매물 트래커</h1>
-    <div class="meta">최종 업데이트: 2026-12-12 00:20 | 총 <span id="cnt">0</span>대 표시</div>
+    <div class="meta">최종 업데이트: 2026-12-12 00:26 | 총 <span id="cnt">0</span>대 표시</div>
   </div>
   <div class="tabs">
     <button class="tab-btn active" onclick="setCar('640i', this)">BMW 640i GT (2022.09~)</button>
@@ -49,14 +50,15 @@
   <div class="controls">
     <button class="active" onclick="setFilter('active', this)">판매중 전체</button>
     <button onclick="setFilter('신규', this)">신규</button>
-    <button onclick="setFilter('가격하락', this)">가격하락</button>
-    <button onclick="setFilter('가격상승', this)">가격상승</button>
-    <button onclick="setFilter('판매완료', this)">판매완료</button>
+    <button onclick="setFilter('가격하락', this)">가격하락 (누적)</button>
+    <button onclick="setFilter('가격상승', this)">가격상승 (누적)</button>
+    <button onclick="setFilter('판매완료', this)">판매완료 (누적)</button>
     <button onclick="setFilter('all', this)">전체 이력</button>
     <input type="text" id="search" placeholder="차량번호/색상/지역/옵션 검색..." oninput="render()">
     <select id="sort" onchange="render()">
       <option value="price_asc">가격 낮은순</option>
       <option value="price_desc">가격 높은순</option>
+      <option value="latest">최신 변동/완료순</option>
       <option value="mileage_asc">주행거리 짧은순</option>
       <option value="year_desc">연식 최신순</option>
     </select>
@@ -75,7 +77,7 @@
     </table>
   </div>
 <script>
-  const ALL_DATA = {"640i": [{"상태": "판매중", "등록일": "2026-12-05", "연식(년/월)": "22/12", "보증기한": "", "차량번호": "238구8665", "주행거리(km)": 125384, "가격(만원)": 3990, "가격변동": 0, "가격변동일": "", "색상": "검정색", "지역": "경기", "타이어": "", "소유자 변경 횟수": "2회", "보험이력 횟수": "1회", "보험처리1 금액": 1848460, "보험처리1 사고일": "2025-05-17", "감지옵션": "", "비고": "", "매물ID": "42410028", "링크": "https://fem.encar.com/cars/detail/42410028"}, {"상태": "판매중", "등록일": "2026-12-05", "연식(년/월)": "22/09", "보증기한": "", "차량번호": "329서5023", "주행거리(km)": 90703, "가격(만원)": 4560, "가격변동": -30, "가격변동일": "", "색상": "흰색", "지역": "부산", "타이어": "", "소유자 변경 횟수": "3회", "보험이력 횟수": "완전무사고", "보험처리1 금액": "", "보험처리1 사고일": "", "감지옵션": "", "비고": "", "매물ID": "42268706", "링크": "https://fem.encar.com/cars/detail/42268706"}, {"상태": "판매중", "등록일": "2026-12-05", "연식(년/월)": "22/10", "보증기한": "", "차량번호": "130보4586", "주행거리(km)": 65907, "가격(만원)": 4990, "가격변동": 0, "가격변동일": "", "색상": "흰색", "지역": "경기", "타이어": "", "소유자 변경 횟수": "1회", "보험이력 횟수": "완전무사고", "보험처리1 금액": "", "보험처리1 사고일": "", "감지옵션": "", "비고": "", "매물ID": "41683263", "링크": "https://fem.encar.com/cars/detail/41683263"}, {"상태": "판매중", "등록일": "2026-12-05", "연식(년/월)": "22/12", "보증기한": "", "차량번호": "396라6161", "주행거리(km)": 83916, "가격(만원)": 4990, "가격변동": 0, "가격변동일": "", "색상": "흰색", "지역": "대전", "타이어": "", "소유자 변경 횟수": "2회", "보험이력 횟수": "완전무사고", "보험처리1 금액": "", "보험처리1 사고일": "", "감지옵션": "", "비고": "", "매물ID": "42811368", "링크": "https://fem.encar.com/cars/detail/42811368"}, {"상태": "판매중", "등록일": "2026-12-05", "연식(년/월)": "22/11", "보증기한": "", "차량번호": "200노7646", "주행거리(km)": 58287, "가격(만원)": 5199, "가격변동": 0, "가격변동일": "", "색상": "검정색", "지역": "부산", "타이어": "", "소유자 변경 횟수": "1회", "보험이력 횟수": "1회", "보험처리1 금액": 1363990, "보험처리1 사고일": "2025-11-22", "감지옵션": "", "비고": "", "매물ID": "43093369", "링크": "https://fem.encar.com/cars/detail/43093369"}, {"상태": "판매중", "등록일": "2026-12-05", "연식(년/월)": "24/04", "보증기한": "", "차량번호": "234더8910", "주행거리(km)": 21337, "가격(만원)": 8805, "가격변동": 0, "가격변동일": "", "색상": "검정색", "지역": "인천", "타이어": "", "소유자 변경 횟수": "1인신조", "보험이력 횟수": "1회", "보험처리1 금액": 1033746, "보험처리1 사고일": "2026-09-09", "감지옵션": "", "비고": "", "매물ID": "42015231", "링크": "https://fem.encar.com/cars/detail/42015231"}], "750e": [{"상태": "신규", "등록일": "2026-12-12", "연식(년/월)": "24/02", "보증기한": "", "차량번호": "104두2222", "주행거리(km)": 75870, "가격(만원)": 9590, "가격변동": 0, "가격변동일": "", "색상": "흰색", "지역": "경기", "타이어": "", "소유자 변경 횟수": "1회", "보험이력 횟수": "2회", "보험처리1 금액": 2152610, "보험처리1 사고일": "2026-02-09", "감지옵션": "", "비고": "", "매물ID": "43073477", "링크": "https://fem.encar.com/cars/detail/43073477"}, {"상태": "신규", "등록일": "2026-12-12", "연식(년/월)": "23/06", "보증기한": "", "차량번호": "144머3244", "주행거리(km)": 74194, "가격(만원)": 10490, "가격변동": 0, "가격변동일": "", "색상": "흰색", "지역": "경기", "타이어": "", "소유자 변경 횟수": "1회", "보험이력 횟수": "1회", "보험처리1 금액": 1671801, "보험처리1 사고일": "2025-05-12", "감지옵션": "", "비고": "", "매물ID": "41731901", "링크": "https://fem.encar.com/cars/detail/41731901"}, {"상태": "신규", "등록일": "2026-12-12", "연식(년/월)": "23/06", "보증기한": "", "차량번호": "194우8683", "주행거리(km)": 88041, "가격(만원)": 8990, "가격변동": 0, "가격변동일": "", "색상": "검정색", "지역": "인천", "타이어": "", "소유자 변경 횟수": "1회", "보험이력 횟수": "4회", "보험처리1 금액": 2744950, "보험처리1 사고일": "2025-09-24", "감지옵션": "", "비고": "", "매물ID": "42449845", "링크": "https://fem.encar.com/cars/detail/42449845"}, {"상태": "신규", "등록일": "2026-12-12", "연식(년/월)": "23/11", "보증기한": "", "차량번호": "216로2035", "주행거리(km)": 116864, "가격(만원)": 8550, "가격변동": 0, "가격변동일": "", "색상": "검정색", "지역": "경기", "타이어": "", "소유자 변경 횟수": "1회", "보험이력 횟수": "2회", "보험처리1 금액": 2111315, "보험처리1 사고일": "2026-01-28", "감지옵션": "", "비고": "", "매물ID": "42889508", "링크": "https://fem.encar.com/cars/detail/42889508"}]};
+  const ALL_DATA = {"640i": [{"상태": "판매중", "등록일": "2026-12-05", "판매완료일": "", "연식(년/월)": "22/12", "보증기한": "", "차량번호": "238구8665", "주행거리(km)": 125384, "가격(만원)": 3990, "가격변동": 0, "가격변동일": "", "가격변동이력": "", "색상": "검정색", "지역": "경기", "타이어": "", "소유자 변경 횟수": "2회", "보험이력 횟수": "1회", "보험처리1 금액": 1848460, "보험처리1 사고일": "2025-05-17", "감지옵션": "", "비고": "", "매물ID": "42410028", "링크": "https://fem.encar.com/cars/detail/42410028"}, {"상태": "판매중", "등록일": "2026-12-05", "판매완료일": "", "연식(년/월)": "22/09", "보증기한": "", "차량번호": "329서5023", "주행거리(km)": 90703, "가격(만원)": 4560, "가격변동": -30, "가격변동일": "2026-12-12", "가격변동이력": "2026-12-12 ▼30", "색상": "흰색", "지역": "부산", "타이어": "", "소유자 변경 횟수": "3회", "보험이력 횟수": "완전무사고", "보험처리1 금액": "", "보험처리1 사고일": "", "감지옵션": "", "비고": "", "매물ID": "42268706", "링크": "https://fem.encar.com/cars/detail/42268706"}, {"상태": "판매중", "등록일": "2026-12-05", "판매완료일": "", "연식(년/월)": "22/10", "보증기한": "", "차량번호": "130보4586", "주행거리(km)": 65907, "가격(만원)": 4990, "가격변동": 0, "가격변동일": "", "가격변동이력": "", "색상": "흰색", "지역": "경기", "타이어": "", "소유자 변경 횟수": "1회", "보험이력 횟수": "완전무사고", "보험처리1 금액": "", "보험처리1 사고일": "", "감지옵션": "", "비고": "", "매물ID": "41683263", "링크": "https://fem.encar.com/cars/detail/41683263"}, {"상태": "판매중", "등록일": "2026-12-05", "판매완료일": "", "연식(년/월)": "22/12", "보증기한": "", "차량번호": "396라6161", "주행거리(km)": 83916, "가격(만원)": 4990, "가격변동": 0, "가격변동일": "", "가격변동이력": "", "색상": "흰색", "지역": "대전", "타이어": "", "소유자 변경 횟수": "2회", "보험이력 횟수": "완전무사고", "보험처리1 금액": "", "보험처리1 사고일": "", "감지옵션": "", "비고": "", "매물ID": "42811368", "링크": "https://fem.encar.com/cars/detail/42811368"}, {"상태": "판매중", "등록일": "2026-12-05", "판매완료일": "", "연식(년/월)": "22/11", "보증기한": "", "차량번호": "200노7646", "주행거리(km)": 58287, "가격(만원)": 5199, "가격변동": 0, "가격변동일": "", "가격변동이력": "", "색상": "검정색", "지역": "부산", "타이어": "", "소유자 변경 횟수": "1회", "보험이력 횟수": "1회", "보험처리1 금액": 1363990, "보험처리1 사고일": "2025-11-22", "감지옵션": "", "비고": "", "매물ID": "43093369", "링크": "https://fem.encar.com/cars/detail/43093369"}, {"상태": "판매중", "등록일": "2026-12-05", "판매완료일": "", "연식(년/월)": "24/04", "보증기한": "", "차량번호": "234더8910", "주행거리(km)": 21337, "가격(만원)": 8805, "가격변동": 0, "가격변동일": "", "가격변동이력": "", "색상": "검정색", "지역": "인천", "타이어": "", "소유자 변경 횟수": "1인신조", "보험이력 횟수": "1회", "보험처리1 금액": 1033746, "보험처리1 사고일": "2026-09-09", "감지옵션": "", "비고": "", "매물ID": "42015231", "링크": "https://fem.encar.com/cars/detail/42015231"}], "750e": [{"상태": "판매중", "등록일": "2026-12-12", "판매완료일": "", "연식(년/월)": "23/11", "보증기한": "", "차량번호": "216로2035", "주행거리(km)": 116864, "가격(만원)": 8550, "가격변동": 0, "가격변동일": "", "가격변동이력": "", "색상": "검정색", "지역": "경기", "타이어": "", "소유자 변경 횟수": "1회", "보험이력 횟수": "2회", "보험처리1 금액": 2111315, "보험처리1 사고일": "2026-01-28", "감지옵션": "", "비고": "", "매물ID": "42889508", "링크": "https://fem.encar.com/cars/detail/42889508"}, {"상태": "판매중", "등록일": "2026-12-12", "판매완료일": "", "연식(년/월)": "23/06", "보증기한": "", "차량번호": "194우8683", "주행거리(km)": 88041, "가격(만원)": 8990, "가격변동": 0, "가격변동일": "", "가격변동이력": "", "색상": "검정색", "지역": "인천", "타이어": "", "소유자 변경 횟수": "1회", "보험이력 횟수": "4회", "보험처리1 금액": 2744950, "보험처리1 사고일": "2025-09-24", "감지옵션": "", "비고": "", "매물ID": "42449845", "링크": "https://fem.encar.com/cars/detail/42449845"}, {"상태": "판매중", "등록일": "2026-12-12", "판매완료일": "", "연식(년/월)": "24/02", "보증기한": "", "차량번호": "104두2222", "주행거리(km)": 75870, "가격(만원)": 9590, "가격변동": 0, "가격변동일": "", "가격변동이력": "", "색상": "흰색", "지역": "경기", "타이어": "", "소유자 변경 횟수": "1회", "보험이력 횟수": "2회", "보험처리1 금액": 2152610, "보험처리1 사고일": "2026-02-09", "감지옵션": "", "비고": "", "매물ID": "43073477", "링크": "https://fem.encar.com/cars/detail/43073477"}, {"상태": "판매중", "등록일": "2026-12-12", "판매완료일": "", "연식(년/월)": "23/06", "보증기한": "", "차량번호": "144머3244", "주행거리(km)": 74194, "가격(만원)": 10490, "가격변동": 0, "가격변동일": "", "가격변동이력": "", "색상": "흰색", "지역": "경기", "타이어": "", "소유자 변경 횟수": "1회", "보험이력 횟수": "1회", "보험처리1 금액": 1671801, "보험처리1 사고일": "2025-05-12", "감지옵션": "", "비고": "", "매물ID": "41731901", "링크": "https://fem.encar.com/cars/detail/41731901"}]};
   let currentCar = '640i';
   let currentFilter = 'active';
 
@@ -89,20 +91,61 @@
     currentFilter = f;
     document.querySelectorAll('.controls button').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
+    const sortEl = document.getElementById('sort');
+    if (['가격하락', '가격상승', '판매완료'].includes(f)) {
+      sortEl.value = 'latest';
+    } else if (sortEl.value === 'latest') {
+      sortEl.value = 'price_asc';
+    }
     render();
   }
   function fmtNum(v) { return (v === '' || v === null || isNaN(Number(v))) ? v : Number(v).toLocaleString(); }
+  function getLatestDate(r) {
+    if (currentFilter === '판매완료') return String(r['판매완료일'] || r['등록일'] || '');
+    return String(r['가격변동일'] || r['판매완료일'] || r['등록일'] || '');
+  }
+  function buildDiffHtml(r) {
+    const hist = String(r['가격변동이력'] || '').trim();
+    if (hist) {
+      return hist.split('|').map(s => s.trim()).filter(Boolean).reverse().map(item => {
+        const parts = item.split(' ');
+        const dateStr = parts[0] ? parts[0].slice(5).replace('-', '/') : '';
+        const valStr = parts[1] || '';
+        const isDown = valStr.includes('▼');
+        const cls = isDown ? 'price-down' : 'price-up';
+        const arrow = isDown ? '▼' : '▲';
+        const num = Number(valStr.replace(/[^0-9]/g, '')).toLocaleString();
+        return `<div class="${cls}">${arrow} ${num} (${dateStr})</div>`;
+      }).join('');
+    }
+    const diff = Number(r['가격변동'] || 0);
+    if (diff === 0) return '';
+    const rawDate = String(r['가격변동일'] || '').trim();
+    const dStr = rawDate ? ` (${rawDate.slice(5).replace('-', '/')})` : '';
+    return diff < 0
+      ? `<div class="price-down">▼ ${Math.abs(diff).toLocaleString()}${dStr}</div>`
+      : `<div class="price-up">▲ ${diff.toLocaleString()}${dStr}</div>`;
+  }
   function render() {
     const DATA = ALL_DATA[currentCar] || [];
     const q = document.getElementById('search').value.toLowerCase();
     const sort = document.getElementById('sort').value;
     let rows = DATA.filter(r => {
+      const hist = String(r['가격변동이력'] || '');
+      const diff = Number(r['가격변동'] || 0);
       if (currentFilter === 'active' && r['상태'] === '판매완료') return false;
-      if (['신규','가격하락','가격상승','판매완료'].includes(currentFilter) && r['상태'] !== currentFilter) return false;
+      if (currentFilter === '신규' && r['상태'] !== '신규') return false;
+      if (currentFilter === '가격하락' && !(hist.includes('▼') || diff < 0 || r['상태'] === '가격하락')) return false;
+      if (currentFilter === '가격상승' && !(hist.includes('▲') || diff > 0 || r['상태'] === '가격상승')) return false;
+      if (currentFilter === '판매완료' && r['상태'] !== '판매완료') return false;
       if (q && !JSON.stringify(r).toLowerCase().includes(q)) return false;
       return true;
     });
     rows.sort((a, b) => {
+      if (sort === 'latest') {
+        const cmp = getLatestDate(b).localeCompare(getLatestDate(a));
+        return cmp !== 0 ? cmp : Number(a['가격(만원)']) - Number(b['가격(만원)']);
+      }
       if (sort === 'price_asc') return Number(a['가격(만원)']) - Number(b['가격(만원)']);
       if (sort === 'price_desc') return Number(b['가격(만원)']) - Number(a['가격(만원)']);
       if (sort === 'mileage_asc') return Number(a['주행거리(km)']) - Number(b['주행거리(km)']);
@@ -111,18 +154,12 @@
     });
     document.getElementById('cnt').textContent = rows.length;
     document.getElementById('tbody').innerHTML = rows.map(r => {
-      const diff = Number(r['가격변동'] || 0);
-      const rawDate = String(r['가격변동일'] || '').trim();
-      const diffDate = rawDate ? ` (${rawDate.slice(5).replace('-', '/')})` : '';
-      let diffHtml = '';
-      if (diff < 0) {
-        diffHtml = `<div class="price-down">▼ ${Math.abs(diff).toLocaleString()}${diffDate}</div>`;
-      } else if (diff > 0) {
-        diffHtml = `<div class="price-up">▲ ${diff.toLocaleString()}${diffDate}</div>`;
-      }
+      const diffHtml = buildDiffHtml(r);
+      const soldDate = r['상태'] === '판매완료' && r['판매완료일']
+        ? `<div class="sub-date">${String(r['판매완료일']).slice(5).replace('-', '/')}</div>` : '';
       const opts = (r['감지옵션'] || '').split(',').filter(Boolean).map(o => `<span class="opt-tag">${o.trim()}</span>`).join('');
       return `<tr class="${r['상태']}">
-        <td><span class="badge b-${r['상태']}">${r['상태']}</span></td>
+        <td><span class="badge b-${r['상태']}">${r['상태']}</span>${soldDate}</td>
         <td>${r['등록일']}</td>
         <td>${r['연식(년/월)']}</td>
         <td>${r['보증기한']}</td>
